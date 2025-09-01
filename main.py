@@ -1,5 +1,5 @@
 import os
-import glob
+import shutil
 
 def main():
     print("""Hello from more-effective-cluster!
@@ -19,6 +19,7 @@ Enjoy optimizing your storage!
 
 if __name__ == "__main__":
     main()
+    
 
 files = []
 def traversal_files(path):
@@ -61,7 +62,52 @@ for file in files:
         file_sizes.append(size)
         #print(f"File: {file}, Size: {size} Bytes")
 
-
+print("\nAverage Waste for Different Cluster Sizes:")
+print()
 for c in cluster_sizes:
     waste = sum(calculate_waste(c, f) for f in file_sizes) / len(file_sizes)
     print(f"Cluster Size: {c} Bytes, Average Waste: {waste:.2%}")
+
+
+def check_disk_usage(p): 
+    total_b, used_b, free_b = shutil.disk_usage(p) #查看磁盘的使用情况
+    total_b, used_b, free_b = total_b, used_b, free_b
+    return total_b, used_b, free_b
+ 
+def check_p(p):
+    total_b, used_b, free_b = check_disk_usage(p)
+    use_percentage = round(100*used_b/total_b)
+    return use_percentage
+
+
+print("\nSpace utilization rates for Different Cluster Sizes:")
+print()
+print("It's only active when the files are stored on the disk.")
+print("Note: This is a theoretical calculation based on file sizes, not actual disk usage.")
+print()
+for c in cluster_sizes:
+    Sum_k_1, Sum_k_2, Sum_k_3, Sum_fz = 0, 0, 0, 0
+    for fz in file_sizes:
+        k_1 = (fz % c) / c
+        k_2 = fz // c
+        Sum_k_1 += k_1
+        Sum_k_2 += k_2
+        Sum_k_3 += k_2
+        Sum_fz += fz
+        if k_1 != 0:
+            Sum_k_3 += 1
+    utilization_rate = (c / (Sum_k_3*c)) * (Sum_k_1 + Sum_k_2)
+    #another_utilization_rate = Sum_fz / (Sum_k_3*c)
+    #print(Sum_k_3*c, used_b)
+    print(f"Cluster Size: {c} Bytes, Space utilization rates is {utilization_rate}")
+    #print(f"Cluster Size: {c} Bytes, Another Space utilization rates is {another_utilization_rate}")
+
+print("\nDisk Usage Information:")
+if __name__=='__main__':
+    p = 'D:/'
+    total_b, used_b, free_b = check_disk_usage(p)
+    print('总的磁盘空间: {:6.2f}  '.format( total_b))
+    print('已经使用的 : {:6.2f}  '.format( used_b))
+    print('未使用的 : {:6.2f}  '.format( free_b))
+    use_percentage = check_p(p) 
+    print(f'路径{p}  使用占比......{use_percentage}%')
